@@ -2,6 +2,11 @@
 #include "Config.hpp"
 #include <iostream>
 
+// Хелпер: преобразует UTF-8 строку в sf::String для корректной кириллицы
+static sf::String utf8(const char* s) {
+    return sf::String::fromUtf8(s, s + std::strlen(s));
+}
+
 Game::Game()
     : window(sf::VideoMode({Config::Window::WIDTH, Config::Window::HEIGHT}),
              Config::Window::TITLE)
@@ -14,7 +19,10 @@ Game::Game()
     if (!font.openFromFile(Config::Fonts::MAIN))
         std::cerr << "Не удалось загрузить шрифт: " << Config::Fonts::MAIN << "\n";
 
-    menuItems = { "Играть", "Выход" };
+    menuItems = {
+        utf8("Играть"),
+        utf8("Выход")
+    };
 }
 
 void Game::run() {
@@ -73,11 +81,13 @@ void Game::updateMenu() {}
 void Game::renderMenu() {
     window.clear(Config::Colors::MENU_BG);
 
-    sf::Text title(font, "MARIO CLONE", Config::Menu::TITLE_SIZE);
+    // Заголовок
+    sf::Text title(font, utf8("MARIO CLONE"), Config::Menu::TITLE_SIZE);
     title.setFillColor(Config::Colors::TEXT_SELECTED);
     centerText(title, Config::Window::HEIGHT * 0.25f);
     window.draw(title);
 
+    // Пункты меню
     for (size_t i = 0; i < menuItems.size(); ++i) {
         sf::Text item(font, menuItems[i], Config::Menu::ITEM_SIZE);
         item.setFillColor(
@@ -90,7 +100,7 @@ void Game::renderMenu() {
         centerText(item, y);
 
         if ((int)i == selectedIndex) {
-            sf::Text arrow(font, ">", Config::Menu::ITEM_SIZE);
+            sf::Text arrow(font, utf8(">"), Config::Menu::ITEM_SIZE);
             arrow.setFillColor(Config::Colors::TEXT_SELECTED);
             arrow.setPosition({ item.getPosition().x - 40.f, item.getPosition().y });
             window.draw(arrow);
@@ -99,7 +109,8 @@ void Game::renderMenu() {
         window.draw(item);
     }
 
-    sf::Text hint(font, "Стрелки - выбор, Enter - подтвердить", 16);
+    // Подсказка
+    sf::Text hint(font, utf8("Стрелки - выбор, Enter - подтвердить"), 16);
     hint.setFillColor(sf::Color(150, 150, 150));
     centerText(hint, Config::Window::HEIGHT - 50.f);
     window.draw(hint);
@@ -114,7 +125,7 @@ void Game::updatePlaying() {}
 void Game::renderPlaying() {
     window.clear(Config::Colors::SKY);
 
-    sf::Text hint(font, "Игровой экран (Esc - в меню)", 24);
+    sf::Text hint(font, utf8("Игровой экран (Esc - в меню)"), 24);
     hint.setFillColor(sf::Color::White);
     centerText(hint, Config::Window::HEIGHT / 2.f);
     window.draw(hint);

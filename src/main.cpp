@@ -3,7 +3,7 @@
 
 int main() {
     sf::RenderWindow window(
-        sf::VideoMode({800, 600}),
+        sf::VideoMode({1920, 1080}),
         "Mario Clone"
     );
     window.setFramerateLimit(60);

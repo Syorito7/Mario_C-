@@ -1,0 +1,10 @@
+build/
+build-*/
+dist/
+*.exe
+*.dll
+*.o
+*.obj
+.vscode/
+CMakeCache.txt
+CMakeFiles/

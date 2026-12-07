@@ -1,6 +1,7 @@
 #include "Game.hpp"
 #include "Config.hpp"
 #include <iostream>
+#include <cstring>   // ← обязательно ДО использования std::strlen
 
 // Хелпер: преобразует UTF-8 строку в sf::String для корректной кириллицы
 static sf::String utf8(const char* s) {

@@ -1,6 +1,7 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <vector>
+#include "Player.hpp"
 
 class Game {
 public:
@@ -11,7 +12,7 @@ private:
     void handleEvents();
     void updateMenu();
     void renderMenu();
-    void updatePlaying();
+    void updatePlaying(float dt);
     void renderPlaying();
     void centerText(sf::Text& text, float y);
 
@@ -21,8 +22,10 @@ private:
     sf::RenderWindow window;
     sf::Font font;
 
-    std::vector<sf::String> menuItems;   // ← было std::vector<std::string>
+    std::vector<sf::String> menuItems;
     int selectedIndex;
+
+    Player player;              // ← добавить
 
     sf::Clock clock;
     float dt;

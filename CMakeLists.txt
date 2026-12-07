@@ -9,6 +9,8 @@ find_package(SFML 3 COMPONENTS Graphics Window System Audio REQUIRED)
 add_executable(${PROJECT_NAME}
     src/main.cpp
     src/Game.cpp
+    src/Entity.cpp
+    src/Player.cpp
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE

@@ -1,11 +1,10 @@
 #include "Game.hpp"
 #include "Config.hpp"
 #include <iostream>
-#include <cstring>   // ← обязательно ДО использования std::strlen
 
 // Хелпер: преобразует UTF-8 строку в sf::String для корректной кириллицы
-static sf::String utf8(const char* s) {
-    return sf::String::fromUtf8(s, s + std::strlen(s));
+static sf::String utf8(const std::string& s) {
+    return sf::String::fromUtf8(s.begin(), s.end());
 }
 
 Game::Game()
@@ -37,7 +36,7 @@ void Game::run() {
                 renderMenu();
                 break;
             case State::Playing:
-                updatePlaying();
+                updatePlaying(dt);
                 renderPlaying();
                 break;
         }
@@ -64,8 +63,12 @@ void Game::handleEvents() {
             else if (key->code == K::Down)
                 selectedIndex = (selectedIndex + 1) % menuItems.size();
             else if (key->code == K::Enter) {
-                if (selectedIndex == 0) currentState = State::Playing;
-                else if (selectedIndex == 1) window.close();
+                if (selectedIndex == 0) {
+                    player = Player();          // сброс на стартовую позицию
+                    currentState = State::Playing;
+                } else if (selectedIndex == 1) {
+                    window.close();
+                }
             }
         }
         else if (currentState == State::Playing) {
@@ -119,16 +122,31 @@ void Game::renderMenu() {
     window.display();
 }
 
-// ==================== ИГРА (пока пусто) ====================
+// ==================== ИГРА ====================
 
-void Game::updatePlaying() {}
+void Game::updatePlaying(float dt) {
+    player.update(dt);
+}
 
 void Game::renderPlaying() {
     window.clear(Config::Colors::SKY);
 
-    sf::Text hint(font, utf8("Игровой экран (Esc - в меню)"), 24);
-    hint.setFillColor(sf::Color::White);
-    centerText(hint, Config::Window::HEIGHT / 2.f);
+    // Земля
+    sf::RectangleShape ground(sf::Vector2f(
+        Config::Window::WIDTH,
+        Config::Window::HEIGHT - Config::World::GROUND_Y
+    ));
+    ground.setPosition({0.f, Config::World::GROUND_Y});
+    ground.setFillColor(Config::Colors::GROUND);
+    window.draw(ground);
+
+    // Игрок
+    player.draw(window);
+
+    // Подсказка
+    sf::Text hint(font, utf8("<- -> A D - бег, Space - прыжок, Esc - меню"), 16);
+    hint.setFillColor(sf::Color(40, 40, 40));
+    hint.setPosition({10.f, 10.f});
     window.draw(hint);
 
     window.display();
